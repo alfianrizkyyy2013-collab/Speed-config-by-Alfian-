@@ -1,0 +1,363 @@
+-- ================================================
+-- SpeedConfigGUI v3 - BY ALFIAN
+-- Fix: speed tidak reset, tombol X -> tulisan "Alfian"
+-- Letakkan di: StarterPlayer > StarterPlayerScripts
+-- ================================================
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+
+-- ================================================
+-- CONFIG
+-- ================================================
+local MIN_SPEED = 8
+local MAX_SPEED = 500
+local DEFAULT_SPEED = 16
+local currentSpeed = DEFAULT_SPEED
+local isVisible = true
+
+-- ================================================
+-- FUNGSI AMBIL HUMANOID
+-- ================================================
+local function getHumanoid()
+    local char = player.Character
+    if char then
+        return char:FindFirstChildOfClass("Humanoid")
+    end
+    return nil
+end
+
+-- ================================================
+-- FUNGSI APPLY SPEED (dipanggil kapanpun)
+-- ================================================
+local function applySpeed()
+    local hum = getHumanoid()
+    if hum then
+        hum.WalkSpeed = currentSpeed
+    end
+end
+
+-- ================================================
+-- BUAT SCREENGUI
+-- ================================================
+local gui = Instance.new("ScreenGui")
+gui.Name = "SpeedGUI_v3"
+gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.IgnoreGuiInset = true
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- ================================================
+-- TOMBOL "ALFIAN" (muncul saat GUI ditutup)
+-- ================================================
+local alfianBtn = Instance.new("TextButton")
+alfianBtn.Size = UDim2.new(0, 90, 0, 32)
+alfianBtn.Position = UDim2.new(0, 15, 0, 15)
+alfianBtn.BackgroundColor3 = Color3.fromRGB(0, 130, 220)
+alfianBtn.BorderSizePixel = 0
+alfianBtn.Text = "Alfian"
+alfianBtn.TextColor3 = Color3.new(1, 1, 1)
+alfianBtn.TextSize = 15
+alfianBtn.Font = Enum.Font.GothamBold
+alfianBtn.Visible = false -- tersembunyi dulu
+alfianBtn.ZIndex = 20
+alfianBtn.Parent = gui
+
+local UICornerAlfian = Instance.new("UICorner", alfianBtn)
+UICornerAlfian.CornerRadius = UDim.new(0, 8)
+
+local UIStrokeAlfian = Instance.new("UIStroke", alfianBtn)
+UIStrokeAlfian.Color = Color3.fromRGB(0, 200, 255)
+UIStrokeAlfian.Thickness = 1.5
+
+-- ================================================
+-- MAIN FRAME
+-- ================================================
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 280, 0, 230)
+frame.Position = UDim2.new(0.5, -140, 0.4, -115)
+frame.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+
+local stroke = Instance.new("UIStroke", frame)
+stroke.Color = Color3.fromRGB(0, 200, 255)
+stroke.Thickness = 2
+
+-- Header
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, 45)
+header.BackgroundColor3 = Color3.fromRGB(0, 130, 220)
+header.BorderSizePixel = 0
+header.Parent = frame
+Instance.new("UICorner", header).CornerRadius = UDim.new(0, 12)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -55, 1, 0)
+title.Position = UDim2.new(0, 15, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "⚡ Speed Config v3"
+title.TextColor3 = Color3.new(1,1,1)
+title.TextSize = 16
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = header
+
+-- Tombol X di header
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 30, 0, 30)
+closeBtn.Position = UDim2.new(1, -38, 0.5, -15)
+closeBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+closeBtn.BorderSizePixel = 0
+closeBtn.Text = "✕"
+closeBtn.TextColor3 = Color3.new(1,1,1)
+closeBtn.TextSize = 14
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.ZIndex = 10
+closeBtn.Parent = header
+Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
+
+-- ================================================
+-- SPEED LABEL + INPUT BOX
+-- ================================================
+local speedLabel = Instance.new("TextLabel")
+speedLabel.Size = UDim2.new(1, -90, 0, 28)
+speedLabel.Position = UDim2.new(0, 10, 0, 53)
+speedLabel.BackgroundTransparency = 1
+speedLabel.Text = "Speed: " .. DEFAULT_SPEED
+speedLabel.TextColor3 = Color3.fromRGB(0, 220, 255)
+speedLabel.TextSize = 15
+speedLabel.Font = Enum.Font.GothamBold
+speedLabel.TextXAlignment = Enum.TextXAlignment.Left
+speedLabel.Parent = frame
+
+local inputBox = Instance.new("TextBox")
+inputBox.Size = UDim2.new(0, 70, 0, 28)
+inputBox.Position = UDim2.new(1, -80, 0, 53)
+inputBox.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+inputBox.BorderSizePixel = 0
+inputBox.Text = tostring(DEFAULT_SPEED)
+inputBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+inputBox.TextSize = 14
+inputBox.Font = Enum.Font.GothamBold
+inputBox.PlaceholderText = "Speed"
+inputBox.ClearTextOnFocus = false
+inputBox.Parent = frame
+Instance.new("UICorner", inputBox).CornerRadius = UDim.new(0, 6)
+
+-- ================================================
+-- SLIDER
+-- ================================================
+local sliderBG = Instance.new("Frame")
+sliderBG.Size = UDim2.new(1, -20, 0, 12)
+sliderBG.Position = UDim2.new(0, 10, 0, 96)
+sliderBG.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+sliderBG.BorderSizePixel = 0
+sliderBG.Parent = frame
+Instance.new("UICorner", sliderBG).CornerRadius = UDim.new(1, 0)
+
+local sliderFill = Instance.new("Frame")
+sliderFill.Size = UDim2.new(0, 0, 1, 0)
+sliderFill.BackgroundColor3 = Color3.fromRGB(0, 180, 255)
+sliderFill.BorderSizePixel = 0
+sliderFill.Parent = sliderBG
+Instance.new("UICorner", sliderFill).CornerRadius = UDim.new(1, 0)
+
+local knob = Instance.new("Frame")
+knob.Size = UDim2.new(0, 22, 0, 22)
+knob.AnchorPoint = Vector2.new(0.5, 0.5)
+knob.Position = UDim2.new(0, 0, 0.5, 0)
+knob.BackgroundColor3 = Color3.new(1,1,1)
+knob.BorderSizePixel = 0
+knob.ZIndex = 5
+knob.Parent = sliderBG
+Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
+
+local function updateUI(value)
+    value = math.clamp(math.floor(value), MIN_SPEED, MAX_SPEED)
+    currentSpeed = value
+    speedLabel.Text = "Speed: " .. value
+    inputBox.Text = tostring(value)
+    local ratio = (value - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)
+    sliderFill.Size = UDim2.new(ratio, 0, 1, 0)
+    knob.Position = UDim2.new(ratio, 0, 0.5, 0)
+end
+
+updateUI(DEFAULT_SPEED)
+
+-- Slider button overlay
+local sliderButton = Instance.new("TextButton")
+sliderButton.Size = UDim2.new(1, 0, 0, 34)
+sliderButton.Position = UDim2.new(0, 0, 0.5, -17)
+sliderButton.BackgroundTransparency = 1
+sliderButton.Text = ""
+sliderButton.ZIndex = 10
+sliderButton.Parent = sliderBG
+
+local dragging = false
+
+local function getValFromX(x)
+    local ratio = math.clamp((x - sliderBG.AbsolutePosition.X) / sliderBG.AbsoluteSize.X, 0, 1)
+    return MIN_SPEED + ratio * (MAX_SPEED - MIN_SPEED)
+end
+
+sliderButton.MouseButton1Down:Connect(function() dragging = true end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement or
+        input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        updateUI(getValFromX(input.Position.X))
+    end
+end)
+
+sliderButton.TouchPan:Connect(function(_, positions)
+    if #positions > 0 then
+        updateUI(getValFromX(positions[1].X))
+    end
+end)
+
+-- Input box
+inputBox.FocusLost:Connect(function()
+    local val = tonumber(inputBox.Text)
+    if val then
+        updateUI(val)
+    else
+        inputBox.Text = tostring(currentSpeed)
+    end
+end)
+
+-- ================================================
+-- TOMBOL + DAN -
+-- ================================================
+local btnMinus = Instance.new("TextButton")
+btnMinus.Size = UDim2.new(0, 40, 0, 32)
+btnMinus.Position = UDim2.new(0, 10, 0, 120)
+btnMinus.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+btnMinus.BorderSizePixel = 0
+btnMinus.Text = "−"
+btnMinus.TextColor3 = Color3.new(1,1,1)
+btnMinus.TextSize = 20
+btnMinus.Font = Enum.Font.GothamBold
+btnMinus.Parent = frame
+Instance.new("UICorner", btnMinus).CornerRadius = UDim.new(0, 8)
+
+local btnPlus = Instance.new("TextButton")
+btnPlus.Size = UDim2.new(0, 40, 0, 32)
+btnPlus.Position = UDim2.new(0, 55, 0, 120)
+btnPlus.BackgroundColor3 = Color3.fromRGB(50, 160, 50)
+btnPlus.BorderSizePixel = 0
+btnPlus.Text = "+"
+btnPlus.TextColor3 = Color3.new(1,1,1)
+btnPlus.TextSize = 20
+btnPlus.Font = Enum.Font.GothamBold
+btnPlus.Parent = frame
+Instance.new("UICorner", btnPlus).CornerRadius = UDim.new(0, 8)
+
+local stepInfo = Instance.new("TextLabel")
+stepInfo.Size = UDim2.new(0, 120, 0, 20)
+stepInfo.Position = UDim2.new(0, 100, 0, 126)
+stepInfo.BackgroundTransparency = 1
+stepInfo.Text = "Step: +/- 4"
+stepInfo.TextColor3 = Color3.fromRGB(150, 150, 180)
+stepInfo.TextSize = 12
+stepInfo.Font = Enum.Font.Gotham
+stepInfo.TextXAlignment = Enum.TextXAlignment.Left
+stepInfo.Parent = frame
+
+btnMinus.MouseButton1Click:Connect(function()
+    updateUI(currentSpeed - 4)
+end)
+
+btnPlus.MouseButton1Click:Connect(function()
+    updateUI(currentSpeed + 4)
+end)
+
+-- ================================================
+-- TOMBOL RESET & APPLY
+-- ================================================
+local btnReset = Instance.new("TextButton")
+btnReset.Size = UDim2.new(0.45, -5, 0, 38)
+btnReset.Position = UDim2.new(0, 10, 0, 165)
+btnReset.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+btnReset.BorderSizePixel = 0
+btnReset.Text = "🔄 Reset"
+btnReset.TextColor3 = Color3.new(1,1,1)
+btnReset.TextSize = 14
+btnReset.Font = Enum.Font.GothamBold
+btnReset.Parent = frame
+Instance.new("UICorner", btnReset).CornerRadius = UDim.new(0, 8)
+
+local btnApply = Instance.new("TextButton")
+btnApply.Size = UDim2.new(0.45, -5, 0, 38)
+btnApply.Position = UDim2.new(0.5, 5, 0, 165)
+btnApply.BackgroundColor3 = Color3.fromRGB(0, 170, 60)
+btnApply.BorderSizePixel = 0
+btnApply.Text = "✅ Apply"
+btnApply.TextColor3 = Color3.new(1,1,1)
+btnApply.TextSize = 14
+btnApply.Font = Enum.Font.GothamBold
+btnApply.Parent = frame
+Instance.new("UICorner", btnApply).CornerRadius = UDim.new(0, 8)
+
+btnReset.MouseButton1Click:Connect(function()
+    updateUI(DEFAULT_SPEED)
+    applySpeed()
+end)
+
+btnApply.MouseButton1Click:Connect(function()
+    applySpeed()
+    btnApply.BackgroundColor3 = Color3.fromRGB(100, 255, 150)
+    task.delay(0.3, function()
+        btnApply.BackgroundColor3 = Color3.fromRGB(0, 170, 60)
+    end)
+end)
+
+-- ================================================
+-- TOMBOL X -> TUTUP GUI, MUNCUL TOMBOL "ALFIAN"
+-- ================================================
+closeBtn.MouseButton1Click:Connect(function()
+    frame.Visible = false
+    alfianBtn.Visible = true
+end)
+
+alfianBtn.MouseButton1Click:Connect(function()
+    frame.Visible = true
+    alfianBtn.Visible = false
+end)
+
+-- ================================================
+-- FIX: KEEP SPEED - JAGA SPEED TIAP FRAME
+-- ================================================
+RunService.Heartbeat:Connect(function()
+    local hum = getHumanoid()
+    if hum and hum.WalkSpeed ~= currentSpeed then
+        hum.WalkSpeed = currentSpeed
+    end
+end)
+
+-- ================================================
+-- AUTO RE-APPLY SAAT RESPAWN
+-- ================================================
+player.CharacterAdded:Connect(function(char)
+    local hum = char:WaitForChild("Humanoid")
+    task.wait(0.1)
+    hum.WalkSpeed = currentSpeed
+end)
+
+print("[SpeedGUI v3] Loaded! Tekan X untuk minimize, klik 'Alfian' untuk buka kembali.")
